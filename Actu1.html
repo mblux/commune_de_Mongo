@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actualité1</title>
+    <style>
+        /* CSS Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Variables */
+        :root {
+            --primary-color: #1a5276;
+            --secondary-color: #2980b9;
+            --accent-color: #e67e22;
+            --light-color: #f5f5f5;
+            --dark-color: #333;
+            --success-color: #27ae60;
+        }
+
+        /* Base Styles */
+        body {
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: #f9f9f9;
+            position: relative;
+            padding-bottom: 80px;
+            min-height: 100vh;
+        }
+
+        .news-image {
+            height: 500px;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            transition: transform 0.5s ease;
+        }
+
+        .news-image:hover {
+            transform: scale(1.1);
+        }
+
+        .news-image img {
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Bouton Retour en bas à droite */
+        .back-to-home {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .back-to-home:hover {
+            background: var(--secondary-color);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-to-home i {
+            transition: transform 0.3s ease;
+        }
+
+        .back-to-home:hover i {
+            transform: translateX(-5px);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .section-padding {
+            padding: 60px 0;
+        }
+
+        /* Article Styles */
+        .article-container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        .article-header h1 {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .article-meta {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .article-meta a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .article-meta a:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
+        }
+
+        .article-author {
+            font-weight: bold;
+        }
+
+        .article-content p {
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        .article-content strong {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .article-principle {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-style: italic;
+        }
+
+        .comment-section {
+            margin-top: 50px;
+        }
+
+        .comment-section h2 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-height: 150px;
+            margin-bottom: 15px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+
+        .comment-form textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .comment-form textarea::placeholder {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: row;
+                text-align: left;
+            }
+
+            .mobile-menu {
+                display: block;
+            }
+
+            .article-container {
+                padding: 25px;
+                margin: 20px auto;
+            }
+
+            .article-header h1 {
+                font-size: 1.7rem;
+            }
+
+            .back-to-home {
+                bottom: 20px;
+                right: 20px;
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .article-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .article-meta {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .back-to-home {
+                bottom: 15px;
+                right: 15px;
+                padding: 8px 12px 8px 10px;
+                font-size: 0.8rem;
+            }
+
+            .back-to-home i {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Styles pour le burger menu */
+        .burger-menu {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 21px;
+            cursor: pointer;
+        }
+
+        .burger-menu span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: var(--primary-color);
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+
+<body>
+    <!-- Article Content -->
+    <main class="container">
+        <article class="article-container">
+            <header class="article-header">
+                <h1>La Mairie de Mongo crée un comité de gestion de l'eau de pluie pour prévenir les inondations </h1>
+                <div class="article-meta">
+                    <time datetime="2023-03-20">12 Juillet 2025</time>
+                    <span>|</span>
+                    <a href="#">0 commentaires</a>
+                </div>
+            </header>
+
+            <div class="article-content">
+                <div class="news-image">
+                    <img src="images/Actu1.jpg" alt="Actualité 1">
+                </div>
+                <p><strong>Face aux problèmes récurrents de dégradation des rues et aux risques d'inondation causés par
+                        les eaux de pluie, la Mairie de Mongo, sous l'impulsion du Maire Hamza Abba Dharou, a mis en
+                        place un comité spécialisé dans la gestion des eaux pluviales. </strong></p>
+
+                <p>Composé de sept membres et dirigé par Monsieur Adoum Fadoul, ce comité a pour mission principale de
+                    développer des stratégies efficaces pour prévenir les inondations et protéger l'infrastructure
+                    urbaine de la ville.
+                </p>
+
+                <p>Le Maire Hamza Abba Dharou a souligné l'importance de cette initiative : "Une bonne gestion de l'eau
+                    de pluie est essentielle pour préserver notre ville et assurer la sécurité de nos concitoyens." </p>
+
+                <p>Suite à une tournée d'inspection menée par le comité dans divers quartiers, un état des lieux
+                    préoccupant a été dressé. Selon Abdramane Ali, chef d'équipe du comité, "le constat révèle qu'un
+                    grand travail reste à accomplir pour résoudre définitivement les problèmes liés à la gestion des
+                    eaux pluviales". Cette évaluation initiale permettra au comité d'élaborer un plan d'action adapté
+                    aux spécificités de chaque zone et de prioriser les interventions urgentes.
+                </p>
+
+                <p>Les autorités municipales ont affirmé que les activités du comité seront menées dans les plus brefs
+                    délais pour garantir une protection rapide et efficace des habitants contre les risques
+                    d'inondation. Cette démarche proactive s'inscrit dans une volonté de moderniser et d'améliorer la
+                    gestion urbaine de Mongo, offrant ainsi un cadre de vie plus sûr et agréable à ses administrés.
+                </p>
+
+            </div>
+
+            <section class="comment-section">
+                <h2>Laisser un commentaire</h2>
+                <form class="comment-form">
+                    <textarea placeholder="Écrire un commentaire..."></textarea>
+                    <button type="submit" class="btn">Publier le commentaire</button>
+                </form>
+            </section>
+        </article>
+    </main>
+
+    <!-- Bouton Retour à l'accueil (fixe en bas à droite) -->
+    <a href="index.html" class="back-to-home">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+
+    <script>
+        // Mobile Menu Toggle
+        document.querySelector('.mobile-menu').addEventListener('click', function () {
+            document.querySelector('nav ul').classList.toggle('show');
+        });
+
+        // Smooth Scrolling for Anchor Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Comment Form Submission
+        document.querySelector('.comment-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const commentText = this.querySelector('textarea').value;
+            if (commentText.trim() === '') {
+                alert('Veuillez écrire un commentaire avant de publier.');
+                return;
+            }
+
+            // Ici vous pourriez ajouter le code pour envoyer le commentaire au serveur
+            alert('Merci pour votre commentaire ! Il sera publié après modération.');
+            this.querySelector('textarea').value = '';
+        });
+
+        // Animation du bouton Retour au scroll
+        const backToHome = document.querySelector('.back-to-home');
+
+        window.addEventListener('scroll', function () {
+            if (window.scrollY > 300) {
+                backToHome.style.opacity = '1';
+                backToHome.style.visibility = 'visible';
+                backToHome.style.transform = 'translateY(0)';
+            } else {
+                backToHome.style.opacity = '0';
+                backToHome.style.visibility = 'hidden';
+                backToHome.style.transform = 'translateY(20px)';
+            }
+        });
+
+        // Initial state
+        backToHome.style.opacity = '0';
+        backToHome.style.visibility = 'hidden';
+        backToHome.style.transform = 'translateY(20px)';
+        backToHome.style.transition = 'all 0.3s ease';
+    </script>
+</body>
+
+</html>

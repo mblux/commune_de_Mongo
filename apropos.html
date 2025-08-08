@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration de la Commune de Mongo</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        /* Reset et styles de base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #1a5276;
+            --secondary-color: #2980b9;
+            --accent-color: #e67e22;
+            --light-color: #f5f5f5;
+            --dark-color: #333;
+            --success-color: #27ae60;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #1a5276;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 5px solid #e67e22;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #1a5276;
+            margin: 25px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e67e22;
+        }
+
+        h3 {
+            color: #2980b9;
+            margin: 20px 0 10px;
+        }
+
+        /* Carte de l'administrateur actuel */
+        .current-admin {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            border-left: 5px solid #27ae60;
+        }
+
+        .current-admin img {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #1a5276;
+            margin-bottom: 20px;
+        }
+
+        .current-admin h2 {
+            color: #1a5276;
+            border-bottom: none;
+        }
+
+        .admin-details {
+            margin-top: 15px;
+        }
+
+        .admin-details p {
+            margin: 8px 0;
+        }
+
+        .term {
+            font-weight: bold;
+            color: #e67e22;
+        }
+
+        /* Section des adjoints */
+        .deputy-mayors {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 40px;
+        }
+
+        .deputies-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .deputy-card {
+            flex: 1 1 300px;
+            max-width: 350px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .deputy-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .deputy-card img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 15px;
+            border: 3px solid #1a5276;
+        }
+
+        .deputy-info {
+            text-align: center;
+        }
+
+        .deputy-name {
+            font-weight: bold;
+            color: #1a5276;
+            margin-bottom: 5px;
+        }
+
+        .deputy-role {
+            color: #e67e22;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        /* Section Plan de la Ville */
+        .city-map-section {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin: 40px 0;
+        }
+
+        .map-container {
+            height: 500px;
+            margin-top: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .map-info {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+
+        /* Section Sites Touristiques */
+        .tourist-sites {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin: 40px 0;
+        }
+
+        .sites-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .site-card {
+            flex: 1 1 300px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .site-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .site-image {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .site-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .site-card:hover .site-image img {
+            transform: scale(1.05);
+        }
+
+        .site-info {
+            padding: 15px;
+        }
+
+        .site-name {
+            font-weight: bold;
+            color: #1a5276;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .site-description {
+            color: #555;
+            text-align: justify;
+        }
+
+        /* Bouton Retour */
+        .back-btn {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 10px 20px;
+            background-color: #1a5276;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media screen and (max-width: 768px) {
+            .map-container {
+                height: 400px;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .current-admin img {
+                width: 150px;
+                height: 150px;
+            }
+
+            .map-container {
+                height: 300px;
+            }
+
+            .deputy-card,
+            .site-card {
+                flex: 1 1 100%;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .current-admin,
+        .city-map-section,
+        .deputy-mayors,
+        .tourist-sites {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .deputy-card,
+        .site-card {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Fil d'Ariane */
+        .breadcrumb {
+            padding: 15px 0;
+            background: var(--light-color);
+        }
+
+        .breadcrumb ul {
+            display: flex;
+        }
+
+        .breadcrumb ul li {
+            margin-right: 10px;
+            color: var(--dark-color);
+            list-style: none;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .breadcrumb ul li a {
+            color: var(--dark-color);
+            text-decoration: none;
+        }
+
+
+        .breadcrumb ul li:after {
+            content: '>';
+            margin-left: 10px;
+            color: var(--dark-color);
+        }
+
+        .breadcrumb ul li:last-child:after {
+            content: '';
+        }
+
+        .breadcrumb ul li a {
+            color: var(--primary-color);
+        }
+
+        .breadcrumb ul li a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <h1>Commune de Mongo</h1>
+            <p>Administration municipale et sites touristiques</p>
+        </div>
+    </header>
+
+    <!-- Fil d'Ariane -->
+    <div class="breadcrumb">
+        <div class="container">
+            <ul>
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="apropos.html">A propos</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <main class="container">
+        <!-- Administrateur actuel -->
+        <section class="current-admin">
+            <h2>Administrateur Actuel</h2>
+            <img src="images/maireactuel.jpeg" alt="Administrateur actuel" id="currentAdminImg">
+            <div class="admin-details">
+                <h3 id="currentAdminName">Hamza Abba Djaourou</h3>
+                <p><span class="term">Mandat:</span> <span id="currentAdminTerm">2025 - Présent</span></p>
+                <p><span class="term">Parti politique:</span> <span id="currentAdminParty">Mouvement Patriotique du
+                        Salut (MPS)</span></p>
+                <p id="currentAdminBio">Engagé dans le développement local et l'amélioration des conditions de vie des
+                    citoyens, Hamza Abba Djaourou a initié plusieurs projets d'infrastructure et de services publics
+                    depuis le début de son mandat. Sous son administration, la commune a vu la construction de nouvelles écoles, l'amélioration du réseau routier et la mise en place de programmes sociaux pour les populations vulnérables. Le plan directeur d'urbanisme a été révisé pour mieux organiser l'expansion de la ville.</p>
+            </div>
+        </section>
+
+        <!-- Section des adjoints du maire -->
+        <section class="deputy-mayors">
+            <h2>Adjoints du Maire</h2>
+            <p>L'équipe municipale est composée de plusieurs adjoints qui assistent le maire dans ses différentes
+                missions.</p>
+
+            <div class="deputies-container" id="deputiesContainer">
+                <!-- Les cartes des adjoints seront générées par JavaScript -->
+            </div>
+        </section>
+
+        <!-- Plan de la ville de Mongo -->
+        <section class="city-map-section">
+            <h2>Plan de la Ville de Mongo</h2>
+            <p>Découvrez la cartographie complète de la commune de Mongo avec ses principaux quartiers, infrastructures
+                et points d'intérêt.</p>
+
+            <div class="map-container" id="mongoMap"></div>
+
+            <div class="map-info">
+                <h3>Points clés de la ville :</h3>
+                <ul>
+                    <li><strong>Hôtel de Ville :</strong> Centre administratif de la commune</li>
+                    <li><strong>Marché Central :</strong> Principal centre commercial de Mongo</li>
+                    <li><strong>Hôpital Régional :</strong> Principal établissement de santé</li>
+                    <li><strong>Lycée de Mongo :</strong> Établissement secondaire principal</li>
+                    <li><strong>Gare Routière :</strong> Point de départ des transports interurbains</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Section des sites touristiques -->
+        <section class="tourist-sites">
+            <h2>Sites Touristiques de Mongo et du Guéra</h2>
+            <p>Découvrez les merveilles culturelles et naturelles de la région de Mongo et du Guéra.</p>
+
+            <div class="sites-container" id="touristSitesContainer">
+                <!-- Les cartes des sites touristiques seront générées par JavaScript -->
+            </div>
+        </section>
+
+        <!-- <a href="index.html" class="back-btn">Retour à l'accueil</a> -->
+    </main>
+
+    
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Données des adjoints du maire
+        const deputyMayors = [
+            {
+                name: "Mahamat Amine Ahmat Ibedou",
+                role: "1ère Adjoint - Chargé des finances",
+                img: "images/1Adjoint.jpeg"
+            },
+            {
+                name: "Haroun Sortho",
+                role: "Conseiller municipal - Délégué à l'éducation",
+                img: "images/Sans .jpeg"
+            },
+            {
+                name: "Mme Mariam Hassane Saline",
+                role: "Conseiller municipal - Délégué aux travaux",
+                img: "images/Sansf.jpeg"
+            }
+        ];
+
+        // Données des sites touristiques
+        const touristSites = [
+            {
+                name: "La Reine du Guéra",
+                description: "Site emblématique de la région, la Reine du Guéra est une formation rocheuse majestueuse qui domine le paysage. Selon la légende, cette formation représenterait une reine assise surveillant sa région. C'est un lieu de randonnée apprécié avec une vue panoramique exceptionnelle.",
+                img: "images/reine.jpeg",
+                coords: [11.3833, 18.6333]
+            },
+            {
+                name: "Marché Artisanal de Mongo",
+                description: "Ce marché coloré est le lieu idéal pour découvrir l'artisanat local, les tissus traditionnels et les produits du terroir. Les artisans proposent des objets en cuir, des poteries et des bijoux fabriqués selon des techniques ancestrales.",
+                img: "images/marche.jpeg",
+                coords: [12.1820, 18.6880]
+            },
+            {
+                name: "Monts du Guéra",
+                description: "Massif montagneux offrant des paysages spectaculaires et des possibilités de randonnée. La région abrite une faune et une flore diversifiées, ainsi que des villages traditionnels où les habitants perpétuent leurs coutumes séculaires.",
+                img: "images/MontGuera.jpeg",
+                coords: [11.5, 18.5]
+            }
+        ];
+
+        // Fonction pour initialiser la carte de Mongo
+        function initMap() {
+            // Coordonnées approximatives de Mongo, Tchad
+            const mongoCoords = [12.1833, 18.6833];
+
+            // Création de la carte
+            const map = L.map('mongoMap').setView(mongoCoords, 13);
+
+            // Ajout du fond de carte (OpenStreetMap)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+
+            // Ajout des marqueurs pour les points d'intérêt
+            const cityHall = L.marker([12.1845, 18.6845]).addTo(map)
+                .bindPopup("<b>Hôtel de Ville</b><br>Centre administratif de la commune");
+
+            const market = L.marker([12.1820, 18.6880]).addTo(map)
+                .bindPopup("<b>Marché Central</b><br>Principal centre commercial");
+
+            const hospital = L.marker([12.1860, 18.6800]).addTo(map)
+                .bindPopup("<b>Hôpital Régional</b><br>Principal établissement de santé");
+
+            const school = L.marker([12.1800, 18.6820]).addTo(map)
+                .bindPopup("<b>Lycée de Mongo</b><br>Établissement secondaire principal");
+
+            const station = L.marker([12.1780, 18.6860]).addTo(map)
+                .bindPopup("<b>Gare Routière</b><br>Transport interurbain");
+
+            // Ajout des sites touristiques sur la carte
+            touristSites.forEach(site => {
+                if (site.coords) {
+                    const siteMarker = L.marker(site.coords).addTo(map)
+                        .bindPopup(`<b>${site.name}</b><br>${site.description.substring(0, 100)}...`);
+                    
+                    // Style différent pour les sites touristiques
+                    siteMarker.setIcon(
+                        new L.Icon({
+                            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png',
+                            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                            iconSize: [25, 41],
+                            iconAnchor: [12, 41],
+                            popupAnchor: [1, -34],
+                            shadowSize: [41, 41]
+                        })
+                    );
+                }
+            });
+
+            // Ajout d'un polygone pour représenter le centre-ville
+            const downtownArea = L.polygon([
+                [12.185, 18.682],
+                [12.185, 18.688],
+                [12.180, 18.688],
+                [12.180, 18.682]
+            ], { color: 'blue', fillOpacity: 0.1 }).addTo(map)
+                .bindPopup("<b>Centre-ville</b><br>Zone administrative et commerciale");
+        }
+
+        // Fonction pour générer les cartes des adjoints
+        function generateDeputies() {
+            const container = document.getElementById('deputiesContainer');
+
+            deputyMayors.forEach(deputy => {
+                const card = document.createElement('div');
+                card.className = 'deputy-card';
+
+                card.innerHTML = `
+                    <img src="${deputy.img}" alt="${deputy.name}">
+                    <div class="deputy-info">
+                        <div class="deputy-name">${deputy.name}</div>
+                        <div class="deputy-role">${deputy.role}</div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        // Fonction pour générer les cartes des sites touristiques
+        function generateTouristSites() {
+            const container = document.getElementById('touristSitesContainer');
+
+            touristSites.forEach(site => {
+                const card = document.createElement('div');
+                card.className = 'site-card';
+
+                card.innerHTML = `
+                    <div class="site-image">
+                        <img src="${site.img}" alt="${site.name}">
+                    </div>
+                    <div class="site-info">
+                        <div class="site-name">${site.name}</div>
+                        <p class="site-description">${site.description}</p>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        // Fonction pour charger l'administrateur actuel
+        function loadCurrentAdmin() {
+            document.getElementById('currentAdminName').textContent = "Hamza Abba Djaourou";
+            document.getElementById('currentAdminTerm').textContent = "2025 - Présent";
+            document.getElementById('currentAdminParty').textContent = "Mouvement Patriotique du Salut (MPS)";
+            document.getElementById('currentAdminBio').textContent = "Engagé dans le développement local et l'amélioration des conditions de vie des citoyens, Hamza Abba Djaourou a initié plusieurs projets d'infrastructure et de services publics depuis le début de son mandat. Sous son administration, la commune a vu la construction de nouvelles écoles, l'amélioration du réseau routier et la mise en place de programmes sociaux pour les populations vulnérables. Le plan directeur d'urbanisme a été révisé pour mieux organiser l'expansion de la ville.";
+            document.getElementById('currentAdminImg').src = "images/maireactuel.jpeg";
+        }
+
+        // Au chargement de la page
+        window.addEventListener('DOMContentLoaded', () => {
+            loadCurrentAdmin();
+            generateDeputies();
+            generateTouristSites();
+            initMap();
+        });
+    </script>
+</body>
+
+</html>

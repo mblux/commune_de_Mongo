@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actualité3</title>
+    <style>
+        /* CSS Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Variables */
+        :root {
+            --primary-color: #1a5276;
+            --secondary-color: #2980b9;
+            --accent-color: #e67e22;
+            --light-color: #f5f5f5;
+            --dark-color: #333;
+            --success-color: #27ae60;
+        }
+
+        /* Base Styles */
+        body {
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: #f9f9f9;
+            position: relative;
+            padding-bottom: 80px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Bouton Retour en bas à droite */
+        .back-to-home {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .back-to-home:hover {
+            background: var(--secondary-color);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-to-home i {
+            transition: transform 0.3s ease;
+        }
+
+        .back-to-home:hover i {
+            transform: translateX(-5px);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .section-padding {
+            padding: 60px 0;
+        }
+
+        /* Article Styles */
+        .article-container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        .article-header h1 {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .article-meta {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .article-meta a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .article-meta a:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
+        }
+
+        .article-author {
+            font-weight: bold;
+        }
+
+        .article-content p {
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        .article-content strong {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .article-principle {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-style: italic;
+        }
+
+        .comment-section {
+            margin-top: 50px;
+        }
+
+        .comment-section h2 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-height: 150px;
+            margin-bottom: 15px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+
+        .comment-form textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .comment-form textarea::placeholder {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Gallery Styles */
+        .gallery-container {
+            margin: 20px 0;
+        }
+
+        .thumbnail-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .thumbnail-item {
+            position: relative;
+            border-radius: 5px;
+            overflow: hidden;
+            cursor: pointer;
+            aspect-ratio: 1;
+        }
+
+        .thumbnail-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .thumbnail-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .remaining-count {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* Lightbox Styles */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        .lightbox-img {
+            max-width: 100%;
+            max-height: 80vh;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            transform: translateY(-50%);
+        }
+
+        .lightbox-nav button {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            padding: 15px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: background 0.3s ease;
+        }
+
+        .lightbox-nav button:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .lightbox-counter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: row;
+                text-align: left;
+            }
+
+            .mobile-menu {
+                display: block;
+            }
+
+            .article-container {
+                padding: 25px;
+                margin: 20px auto;
+            }
+
+            .article-header h1 {
+                font-size: 1.7rem;
+            }
+
+            .back-to-home {
+                bottom: 20px;
+                right: 20px;
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+
+            .thumbnail-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .article-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .article-meta {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .back-to-home {
+                bottom: 15px;
+                right: 15px;
+                padding: 8px 12px 8px 10px;
+                font-size: 0.8rem;
+            }
+
+            .back-to-home i {
+                font-size: 0.8rem;
+            }
+
+            .thumbnail-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Styles pour le burger menu */
+        .burger-menu {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 21px;
+            cursor: pointer;
+        }
+
+        .burger-menu span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: var(--primary-color);
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+
+<body>
+    <!-- Article Content -->
+    <main class="container">
+        <article class="article-container">
+            <header class="article-header">
+                <h1>l'hygiène et assainissement au centre d'une descente terrain de l'équipe dirigeante de la commune de
+                    Mongo </h1>
+                <div class="article-meta">
+                    <time datetime="2023-03-20">21 Mars 2025</time>
+                    <span>|</span>
+                    <a href="#">0 commentaires</a>
+                </div>
+            </header>
+
+            <div class="article-content">
+                <div class="gallery-container">
+                    <div class="thumbnail-grid" id="thumbnailGrid">
+                        <!-- Les miniatures seront ajoutées dynamiquement par JavaScript -->
+                    </div>
+                </div>
+                
+                <p><strong>L'hygiène et assainissement au centre d'une descente terrain de l'équipe dirigeante de la
+                        commune de Mongo</strong></p>
+
+                <p>Dans le cadre de l'hygiène et de l'assainissement, la mairie de Mongo Hamza Abba Djaourou accompagné
+                    de son staff a fait une descente ce vendredi 21 mars 2025 dans les différents coins de la ville pour
+                    s'imprégner ces derniers. À travers un constat de terrain, le maire s'est dit déterminer à s'engager
+                    activement pour améliorer les conditions de vie des habitants et préserver la santé publique à
+                    travers :</p>
+
+                <p>1. Sensibilisation à l'hygiène : La mairie organisera des campagnes de sensibilisation pour éduquer
+                    la population sur les bonnes pratiques d'hygiène, incluant l'assainissement des espaces publics, de
+                    la gestion des déchets etc </p>
+
+                <p>Ces campagnes peuvent être menées dans les écoles, les marchés, et au sein des communautés locales
+                    par le biais d'affiches, de formations, et de démonstrations pratiques.
+                </p>
+
+                <p>2. Gestion des déchets solides : Un programme de gestion des déchets sera mis en place pour
+                    encourager le tri sélectif, le recyclage et une collecte régulière des déchets. Des points de
+                    collecte sont installés dans les quartiers et des camions de ramassage circulent quotidiennement.
+                </p>
+
+                <p>3. Formation et renforcement des capacités des acteurs locaux : Des formations seront organisées pour
+                    les responsables communautaires, les techniciens en assainissement, et les membres des comités
+                    locaux afin de renforcer leurs compétences en matière de gestion de l'hygiène et de
+                    l'assainissement. Ces formations visent à améliorer la durabilité des infrastructures mises en place
+                    et à garantir leur bon entretien.
+                </p>
+
+                <p>4. Lutte contre les maladies liées à l'insalubrité : La mairie mettra en place des actions pour
+                    éradiquer les foyers de maladies transmises par l'eau et l'insalubrité, telles que le choléra, la
+                    dysenterie ou la malaria.
+                </p>
+
+                <p>5. Partenariats et collaboration avec les ONG : La mairie collaborera avec des organisations non
+                    gouvernementales (ONG) spécialisées dans l'hygiène et l'assainissement pour bénéficier d'expertise
+                    et de financement pour certains projets. Des partenaires techniques et financiers peuvent aussi être
+                    sollicités pour accompagner la mise en œuvre d'infrastructures modernes et adaptées aux besoins de
+                    la population.
+                </p>
+
+                <p>Notons enfin que, la mairie de Mongo, à travers des actions coordonnées et de sensibilisation, œuvre
+                    pour un environnement plus sain et sécurisé pour ses citoyens. Ce travail d'assainissement vise à
+                    améliorer non seulement les conditions sanitaires, mais également à prévenir les maladies et à
+                    promouvoir une qualité de vie optimale pour toute la communauté.
+                </p>
+
+            </div>
+
+            <section class="comment-section">
+                <h2>Laisser un commentaire</h2>
+                <form class="comment-form">
+                    <textarea placeholder="Écrire un commentaire..."></textarea>
+                    <button type="submit" class="btn">Publier le commentaire</button>
+                </form>
+            </section>
+        </article>
+    </main>
+
+    <!-- Lightbox pour afficher les images en grand -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lightboxClose">&times;</button>
+        <div class="lightbox-content">
+            <img class="lightbox-img" id="lightboxImg" src="" alt="">
+            <div class="lightbox-nav">
+                <button id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+                <button id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="lightbox-counter" id="lightboxCounter"></div>
+        </div>
+    </div>
+
+    <!-- Bouton Retour à l'accueil (fixe en bas à droite) -->
+    <a href="index.html" class="back-to-home">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+
+    <script>
+        // Données des images
+        const images = [
+            "images/Actu2.jpg",
+            "images/01actu2.jpg",
+            "images/02actu2.jpg",
+            "images/03actu2.jpg",
+            "images/04actu2.jpg",
+            "images/05actu2.jpg",
+            "images/06actu2.jpg",
+            "images/07actu2.jpg",
+            "images/08actu2.jpg",
+            "images/09actu2.jpg"
+        ];
+
+        // Nombre maximum de miniatures à afficher
+        const maxThumbnails = 4;
+
+        // Élément de la galerie
+        const thumbnailGrid = document.getElementById('thumbnailGrid');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxClose = document.getElementById('lightboxClose');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const lightboxCounter = document.getElementById('lightboxCounter');
+
+        let currentImageIndex = 0;
+
+        // Créer les miniatures
+        function createThumbnails() {
+            thumbnailGrid.innerHTML = '';
+            
+            // Afficher jusqu'à maxThumbnails images
+            const displayCount = Math.min(images.length, maxThumbnails);
+            
+            for (let i = 0; i < displayCount; i++) {
+                const thumbnailItem = document.createElement('div');
+                thumbnailItem.className = 'thumbnail-item';
+                thumbnailItem.innerHTML = `
+                    <img src="${images[i]}" alt="Image ${i + 1}" data-index="${i}">
+                `;
+                thumbnailGrid.appendChild(thumbnailItem);
+                
+                // Ajouter un événement click pour ouvrir la lightbox
+                thumbnailItem.addEventListener('click', () => {
+                    currentImageIndex = i;
+                    openLightbox(currentImageIndex);
+                });
+            }
+            
+            // Si il y a plus d'images que maxThumbnails, ajouter un indicateur
+            if (images.length > maxThumbnails) {
+                const remainingCount = images.length - maxThumbnails;
+                const thumbnailItem = document.createElement('div');
+                thumbnailItem.className = 'thumbnail-item';
+                thumbnailItem.innerHTML = `
+                    <img src="${images[maxThumbnails]}" alt="Image ${maxThumbnails + 1}" data-index="${maxThumbnails}">
+                    <div class="remaining-count">+${remainingCount}</div>
+                `;
+                thumbnailGrid.appendChild(thumbnailItem);
+                
+                // Ajouter un événement click pour ouvrir la lightbox
+                thumbnailItem.addEventListener('click', () => {
+                    currentImageIndex = maxThumbnails;
+                    openLightbox(currentImageIndex);
+                });
+            }
+        }
+
+        // Ouvrir la lightbox
+        function openLightbox(index) {
+            currentImageIndex = index;
+            lightboxImg.src = images[currentImageIndex];
+            lightboxCounter.textContent = `${currentImageIndex + 1} / ${images.length}`;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Fermer la lightbox
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Image précédente
+        function showPrevImage() {
+            currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
+            lightboxImg.src = images[currentImageIndex];
+            lightboxCounter.textContent = `${currentImageIndex + 1} / ${images.length}`;
+        }
+
+        // Image suivante
+        function showNextImage() {
+            currentImageIndex = (currentImageIndex + 1) % images.length;
+            lightboxImg.src = images[currentImageIndex];
+            lightboxCounter.textContent = `${currentImageIndex + 1} / ${images.length}`;
+        }
+
+        // Événements
+        lightboxClose.addEventListener('click', closeLightbox);
+        prevBtn.addEventListener('click', showPrevImage);
+        nextBtn.addEventListener('click', showNextImage);
+
+        // Navigation au clavier
+        document.addEventListener('keydown', (e) => {
+            if (lightbox.classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                } else if (e.key === 'ArrowLeft') {
+                    showPrevImage();
+                } else if (e.key === 'ArrowRight') {
+                    showNextImage();
+                }
+            }
+        });
+
+        // Créer les miniatures au chargement
+        window.addEventListener('DOMContentLoaded', createThumbnails);
+
+        // Mobile Menu Toggle
+        document.querySelector('.mobile-menu').addEventListener('click', function () {
+            document.querySelector('nav ul').classList.toggle('show');
+        });
+
+        // Smooth Scrolling for Anchor Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Comment Form Submission
+        document.querySelector('.comment-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const commentText = this.querySelector('textarea').value;
+            if (commentText.trim() === '') {
+                alert('Veuillez écrire un commentaire avant de publier.');
+                return;
+            }
+
+            // Ici vous pourriez ajouter le code pour envoyer le commentaire au serveur
+            alert('Merci pour votre commentaire ! Il sera publié après modération.');
+            this.querySelector('textarea').value = '';
+        });
+
+        // Animation du bouton Retour au scroll
+        const backToHome = document.querySelector('.back-to-home');
+
+        window.addEventListener('scroll', function () {
+            if (window.scrollY > 300) {
+                backToHome.style.opacity = '1';
+                backToHome.style.visibility = 'visible';
+                backToHome.style.transform = 'translateY(0)';
+            } else {
+                backToHome.style.opacity = '0';
+                backToHome.style.visibility = 'hidden';
+                backToHome.style.transform = 'translateY(20px)';
+            }
+        });
+
+        // Initial state
+        backToHome.style.opacity = '0';
+        backToHome.style.visibility = 'hidden';
+        backToHome.style.transform = 'translateY(20px)';
+        backToHome.style.transition = 'all 0.3s ease';
+    </script>
+</body>
+
+</html>
